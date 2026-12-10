@@ -1,0 +1,15 @@
+{
+  "OpenMenuKey": "P",
+  "EnableGamepadCombo": true,
+  "InfiniteHealth": false,
+  "InfiniteStamina": false,
+  "MoveSpeedBoost": 0,
+  "MaxLuck": false,
+  "InstantCatch": false,
+  "AutoWaterCrops": false,
+  "AutoFeedAnimals": false,
+  "HarvestWithScythe": false,
+  "FreezeTime": false,
+  "FreezeTimeIndoors": false,
+  "DefaultTab": 0
+}

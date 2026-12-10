@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "package_id": "com.gamehub.stardew.cjb_cheats_menu",
+  "kind": "mod",
+  "version": "1.0.0",
+  "name": "CJB Cheats Menu",
+  "description": "In-game Stardew-styled cheats menu for Stardew Valley 1.6 with Player, Farm, Time, Warps, and Weather tabs.",
+  "authors": [
+    "CJBok",
+    "Pathoschild",
+    "GameHub Adaptation"
+  ],
+  "game": {
+    "id": "steam:413150"
+  },
+  "environment": {
+    "game_os": [
+      "windows"
+    ],
+    "arches": [
+      "x64"
+    ]
+  },
+  "requires_interfaces": {
+    "gamehub.plugin": "^1.0.0",
+    "gamehub.writeback": "^1.0.0"
+  },
+  "uses": {
+    "gamehub.plugin": [
+      {
+        "entry": "CJBCheatsMenu.ghmod.dll",
+        "kind": "managed",
+        "enabled_by_default": true,
+        "config_file": "config.json"
+      }
+    ],
+    "gamehub.writeback": [
+      {
+        "path": "GameHubMods/com.gamehub.stardew.cjb_cheats_menu/config.json",
+        "root": "game_dir",
+        "persist": true
+      }
+    ]
+  }
+}
