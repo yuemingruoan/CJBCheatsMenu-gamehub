@@ -1,6 +1,6 @@
 {
   "manifest": "mod.json",
-  "out": "dist/com.gamehub.stardew.cjb_cheats_menu-1.0.0.zip",
+  "out": "dist/com.gamehub.stardew.cjb_cheats_menu-1.0.1.zip",
   "files": [
     {
       "from": "CJBCheatsMenu.ghmod.dll",

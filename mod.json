@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package_id": "com.gamehub.stardew.cjb_cheats_menu",
   "kind": "mod",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "CJB Cheats Menu",
   "description": "In-game Stardew-styled cheats menu for Stardew Valley 1.6 with Player, Farm, Time, Warps, and Weather tabs.",
   "authors": ["CJBok", "Pathoschild", "时雨"],

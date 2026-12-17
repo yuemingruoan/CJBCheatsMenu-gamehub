@@ -29,8 +29,6 @@ internal sealed class CheatsMenu : IClickableMenu
     }
 
     private static readonly string[] TabNames = { "Player", "Farm", "Time", "Warps", "Weather" };
-    private static readonly Rectangle CheckboxUncheckedSource = new(227, 425, 9, 9);
-    private static readonly Rectangle CheckboxCheckedSource = new(236, 425, 9, 9);
 
     private readonly ModConfig _config;
     private readonly CheatManager _cheats;
@@ -565,23 +563,26 @@ internal sealed class CheatsMenu : IClickableMenu
                 b.Draw(Game1.staminaRect, r, new Color(255, 232, 165) * 0.45f);
 
             bool isChecked = ctrl.IsChecked?.Invoke() == true;
-            Rectangle src = isChecked ? CheckboxCheckedSource : CheckboxUncheckedSource;
-            b.Draw(
-                Game1.mouseCursors,
-                new Vector2(r.X + 8, r.Y + 4),
-                src,
-                Color.White,
-                0f,
-                Vector2.Zero,
-                4f,
-                SpriteEffects.None,
-                1f);
+            var badge = new Rectangle(r.X + 8, r.Y + 6, 70, 30);
+            Color fill = isChecked ? new Color(46, 139, 64) : new Color(138, 118, 96);
+            Color border = isChecked ? new Color(24, 86, 36) : new Color(92, 74, 58);
+
+            b.Draw(Game1.staminaRect, new Rectangle(badge.X - 2, badge.Y - 2, badge.Width + 4, badge.Height + 4), border);
+            b.Draw(Game1.staminaRect, badge, fill);
+
+            string stateText = isChecked ? "ON" : "OFF";
+            Vector2 stateSize = Game1.smallFont.MeasureString(stateText);
+            Vector2 statePos = new(
+                badge.X + (badge.Width - stateSize.X) / 2f,
+                badge.Y + (badge.Height - stateSize.Y) / 2f + 1f);
+            b.DrawString(Game1.smallFont, stateText, statePos + new Vector2(1, 1), Color.Black * 0.45f);
+            b.DrawString(Game1.smallFont, stateText, statePos, Color.White);
 
             Utility.drawTextWithShadow(
                 b,
                 ctrl.Label,
                 Game1.smallFont,
-                new Vector2(r.X + 56, r.Y + 8),
+                new Vector2(r.X + 92, r.Y + 8),
                 isChecked ? new Color(24, 110, 38) : Game1.textColor);
         }
         else
