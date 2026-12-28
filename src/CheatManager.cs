@@ -103,14 +103,14 @@ internal sealed class CheatManager
         var buff = new Buff(
             id: SpeedBuffId,
             source: "CJB Cheats Menu",
-            displaySource: "CJB Cheats Menu",
+            displaySource: ModI18n.Get("buff.source", "CJB Cheats Menu"),
             duration: Buff.ENDLESS,
             iconTexture: null,
             iconSheetIndex: -1,
             effects: effects,
             isDebuff: false,
-            displayName: "Speed Boost",
-            description: $"+{speed} movement speed")
+            displayName: ModI18n.Get("buff.speed.name", "Speed Boost"),
+            description: ModI18n.Format("buff.speed.desc", "+{0} movement speed", speed))
         {
             visible = false
         };
@@ -135,14 +135,14 @@ internal sealed class CheatManager
                 var buff = new Buff(
                     id: LuckBuffId,
                     source: "CJB Cheats Menu",
-                    displaySource: "CJB Cheats Menu",
+                    displaySource: ModI18n.Get("buff.source", "CJB Cheats Menu"),
                     duration: Buff.ENDLESS,
                     iconTexture: null,
                     iconSheetIndex: -1,
                     effects: effects,
                     isDebuff: false,
-                    displayName: "Max Luck",
-                    description: "+10 Luck")
+                    displayName: ModI18n.Get("buff.luck.name", "Max Luck"),
+                    description: ModI18n.Get("buff.luck.desc", "+10 Luck"))
                 {
                     visible = false
                 };
@@ -168,7 +168,7 @@ internal sealed class CheatManager
 
         Game1.player.Money = Math.Max(0, Game1.player.Money + amount);
         Game1.playSound("coin");
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Added +{amount:N0}g (Total: {Game1.player.Money:N0}g)"));
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.added_money", "Added +{0:N0}g (Total: {1:N0}g)", amount, Game1.player.Money)));
     }
 
     public static int WaterAllCrops(bool notify)
@@ -206,7 +206,7 @@ internal sealed class CheatManager
         if (notify)
         {
             Game1.playSound("wateringCan");
-            Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Watered {watered} crop tile(s)."));
+            Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.watered_crops", "Watered {0} crop tile(s).", watered)));
         }
 
         return watered;
@@ -243,7 +243,7 @@ internal sealed class CheatManager
         if (notify)
         {
             Game1.playSound("dwop");
-            Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Fed animals across {fedHouses} barn/coop(s) ({fedAnimals} topped up)."));
+            Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.fed_animals", "Fed animals across {0} barn/coop(s) ({1} topped up).", fedHouses, fedAnimals)));
         }
 
         return fedAnimals;
@@ -279,7 +279,7 @@ internal sealed class CheatManager
         });
 
         Game1.playSound("yoba");
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Instantly matured {grown} crop(s)."));
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.grew_crops", "Instantly matured {0} crop(s).", grown)));
         return grown;
     }
 
@@ -321,7 +321,7 @@ internal sealed class CheatManager
         });
 
         Game1.playSound("leafrustle");
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Instantly grew {grown} tree(s)."));
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.grew_trees", "Instantly grew {0} tree(s).", grown)));
         return grown;
     }
 
@@ -386,7 +386,7 @@ internal sealed class CheatManager
         Game1.timeOfDay = clamped;
         Game1.gameTimeInterval = 0;
         Game1.playSound("bigSelect");
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Time set to {Game1.getTimeOfDayString(Game1.timeOfDay)}"));
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.time_set", "Time set to {0}", Game1.getTimeOfDayString(Game1.timeOfDay))));
     }
 
     public static bool TryWarp(string locationName, int tileX, int tileY, int facingDirection, string label)
@@ -398,7 +398,7 @@ internal sealed class CheatManager
         if (target == null)
         {
             Game1.playSound("cancel");
-            Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Location '{label}' is not available yet."));
+            Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.warp_unavailable", "Location '{0}' is not available yet.", label)));
             return false;
         }
 
@@ -448,19 +448,28 @@ internal sealed class CheatManager
             locWeather.WeatherForTomorrow = weatherId;
 
         Game1.playSound("drumkit6");
-        Game1.addHUDMessage(HUDMessage.ForCornerTextbox($"Tomorrow's weather ({contextId}): {displayLabel}"));
+        Game1.addHUDMessage(HUDMessage.ForCornerTextbox(ModI18n.Format("toast.weather_set", "Tomorrow's weather ({0}): {1}", FormatContextName(contextId), displayLabel)));
+    }
+
+    public static string FormatContextName(string contextId)
+    {
+        if (string.Equals(contextId, "Default", StringComparison.OrdinalIgnoreCase))
+            return ModI18n.Get("weather.context.default", "Default");
+        if (string.Equals(contextId, "Island", StringComparison.OrdinalIgnoreCase))
+            return ModI18n.Get("weather.context.island", "Ginger Island");
+        return contextId;
     }
 
     public static string FormatWeatherName(string weatherId) => weatherId switch
     {
-        "Sun" => "Sunny",
-        "Rain" => "Rain",
-        "Storm" => "Storm (Lightning)",
-        "Snow" => "Snow",
-        "Wind" => "Windy / Debris",
-        "GreenRain" => "Green Rain",
-        "Festival" => "Festival",
-        "Wedding" => "Wedding",
-        _ => string.IsNullOrWhiteSpace(weatherId) ? "Sunny" : weatherId
+        "Sun" => ModI18n.Get("weather.sunny", "Sunny"),
+        "Rain" => ModI18n.Get("weather.rain", "Rain"),
+        "Storm" => ModI18n.Get("weather.storm", "Storm (Lightning)"),
+        "Snow" => ModI18n.Get("weather.snow", "Snow"),
+        "Wind" => ModI18n.Get("weather.wind", "Windy / Debris"),
+        "GreenRain" => ModI18n.Get("weather.green_rain", "Green Rain"),
+        "Festival" => ModI18n.Get("weather.festival", "Festival"),
+        "Wedding" => ModI18n.Get("weather.wedding", "Wedding"),
+        _ => string.IsNullOrWhiteSpace(weatherId) ? ModI18n.Get("weather.sunny", "Sunny") : weatherId
     };
 }

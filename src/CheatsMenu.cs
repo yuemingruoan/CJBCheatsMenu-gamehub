@@ -28,7 +28,17 @@ internal sealed class CheatsMenu : IClickableMenu
         public bool IsToggle { get; init; }
     }
 
-    private static readonly string[] TabNames = { "Player", "Farm", "Time", "Warps", "Weather" };
+    private static string GetTabName(CheatTab tab) => tab switch
+    {
+        CheatTab.Player => ModI18n.Get("tab.player", "Player"),
+        CheatTab.Farm => ModI18n.Get("tab.farm", "Farm"),
+        CheatTab.Time => ModI18n.Get("tab.time", "Time"),
+        CheatTab.Warps => ModI18n.Get("tab.warps", "Warps"),
+        CheatTab.Weather => ModI18n.Get("tab.weather", "Weather"),
+        _ => tab.ToString()
+    };
+
+    private const int TabCount = 5;
 
     private readonly ModConfig _config;
     private readonly CheatManager _cheats;
@@ -49,7 +59,7 @@ internal sealed class CheatsMenu : IClickableMenu
         _config = config;
         _cheats = cheats;
         _saveConfig = saveConfig;
-        _currentTab = (CheatTab)Math.Clamp(config.DefaultTab, 0, TabNames.Length - 1);
+        _currentTab = (CheatTab)Math.Clamp(config.DefaultTab, 0, TabCount - 1);
 
         Recenter();
         RebuildLayout();
@@ -81,9 +91,10 @@ internal sealed class CheatsMenu : IClickableMenu
         int tabStartX = xPositionOnScreen + 24;
         int tabY = yPositionOnScreen - tabHeight + 8;
 
-        for (int i = 0; i < TabNames.Length; i++)
+        for (int i = 0; i < TabCount; i++)
         {
-            _tabs.Add(((CheatTab)i, new Rectangle(tabStartX + i * (tabWidth + 8), tabY, tabWidth, tabHeight), TabNames[i]));
+            CheatTab tab = (CheatTab)i;
+            _tabs.Add((tab, new Rectangle(tabStartX + i * (tabWidth + 8), tabY, tabWidth, tabHeight), GetTabName(tab)));
         }
 
         int contentX = xPositionOnScreen + 36;
@@ -115,7 +126,7 @@ internal sealed class CheatsMenu : IClickableMenu
         int rowH = 52;
         int curY = y;
 
-        AddToggle(x, curY, w, "Infinite Health", () => _config.InfiniteHealth, () =>
+        AddToggle(x, curY, w, ModI18n.Get("player.infinite_health", "Infinite Health"), () => _config.InfiniteHealth, () =>
         {
             _config.InfiniteHealth = !_config.InfiniteHealth;
             if (_config.InfiniteHealth && Game1.player != null)
@@ -124,7 +135,7 @@ internal sealed class CheatsMenu : IClickableMenu
         });
         curY += rowH;
 
-        AddToggle(x, curY, w, "Infinite Stamina", () => _config.InfiniteStamina, () =>
+        AddToggle(x, curY, w, ModI18n.Get("player.infinite_stamina", "Infinite Stamina"), () => _config.InfiniteStamina, () =>
         {
             _config.InfiniteStamina = !_config.InfiniteStamina;
             if (_config.InfiniteStamina && Game1.player != null)
@@ -133,7 +144,7 @@ internal sealed class CheatsMenu : IClickableMenu
         });
         curY += rowH;
 
-        AddToggle(x, curY, w, "Max Daily Luck (+10 Luck Buff & Max Fortune)", () => _config.MaxLuck, () =>
+        AddToggle(x, curY, w, ModI18n.Get("player.max_luck", "Max Daily Luck (+10 Luck Buff & Max Fortune)"), () => _config.MaxLuck, () =>
         {
             _config.MaxLuck = !_config.MaxLuck;
             _cheats.SyncLuckCheat(_config);
@@ -141,7 +152,7 @@ internal sealed class CheatsMenu : IClickableMenu
         });
         curY += rowH;
 
-        AddToggle(x, curY, w, "Instant Catch (Fishing Minigame)", () => _config.InstantCatch, () =>
+        AddToggle(x, curY, w, ModI18n.Get("player.instant_catch", "Instant Catch (Fishing Minigame)"), () => _config.InstantCatch, () =>
         {
             _config.InstantCatch = !_config.InstantCatch;
             _saveConfig();
@@ -162,7 +173,7 @@ internal sealed class CheatsMenu : IClickableMenu
             _cheats.SyncSpeedBuff(_config);
             _saveConfig();
         });
-        AddButton(x + 500, curY, 100, 44, "Reset", () =>
+        AddButton(x + 500, curY, 100, 44, ModI18n.Get("player.speed_reset", "Reset"), () =>
         {
             _config.MoveSpeedBoost = 0;
             _cheats.SyncSpeedBuff(_config);
@@ -172,8 +183,8 @@ internal sealed class CheatsMenu : IClickableMenu
 
         // Money buttons row
         int halfW = (w - 20) / 2;
-        AddButton(x, curY, halfW, 50, "Add +10,000g", () => CheatManager.AddMoney(10_000));
-        AddButton(x + halfW + 20, curY, halfW, 50, "Add +100,000g", () => CheatManager.AddMoney(100_000));
+        AddButton(x, curY, halfW, 50, ModI18n.Get("player.add_10k", "Add +10,000g"), () => CheatManager.AddMoney(10_000));
+        AddButton(x + halfW + 20, curY, halfW, 50, ModI18n.Get("player.add_100k", "Add +100,000g"), () => CheatManager.AddMoney(100_000));
     }
 
     private void BuildFarmTab(int x, int y, int w)
@@ -181,7 +192,7 @@ internal sealed class CheatsMenu : IClickableMenu
         int rowH = 54;
         int curY = y;
 
-        AddToggle(x, curY, w, "Auto-Water All Crops (Continuous)", () => _config.AutoWaterCrops, () =>
+        AddToggle(x, curY, w, ModI18n.Get("farm.auto_water", "Auto-Water All Crops (Continuous)"), () => _config.AutoWaterCrops, () =>
         {
             _config.AutoWaterCrops = !_config.AutoWaterCrops;
             if (_config.AutoWaterCrops)
@@ -190,7 +201,7 @@ internal sealed class CheatsMenu : IClickableMenu
         });
         curY += rowH;
 
-        AddToggle(x, curY, w, "Auto-Feed All Animals (Coops & Barns)", () => _config.AutoFeedAnimals, () =>
+        AddToggle(x, curY, w, ModI18n.Get("farm.auto_feed", "Auto-Feed All Animals (Coops & Barns)"), () => _config.AutoFeedAnimals, () =>
         {
             _config.AutoFeedAnimals = !_config.AutoFeedAnimals;
             if (_config.AutoFeedAnimals)
@@ -199,7 +210,7 @@ internal sealed class CheatsMenu : IClickableMenu
         });
         curY += rowH;
 
-        AddToggle(x, curY, w, "Harvest All Crops With Scythe", () => _config.HarvestWithScythe, () =>
+        AddToggle(x, curY, w, ModI18n.Get("farm.harvest_scythe", "Harvest All Crops With Scythe"), () => _config.HarvestWithScythe, () =>
         {
             _config.HarvestWithScythe = !_config.HarvestWithScythe;
             _saveConfig();
@@ -207,26 +218,26 @@ internal sealed class CheatsMenu : IClickableMenu
         curY += rowH + 18;
 
         int halfW = (w - 20) / 2;
-        AddButton(x, curY, halfW, 54, "Water All Crops Now", () => CheatManager.WaterAllCrops(notify: true));
-        AddButton(x + halfW + 20, curY, halfW, 54, "Feed All Animals Now", () => CheatManager.FeedAllAnimals(notify: true));
+        AddButton(x, curY, halfW, 54, ModI18n.Get("farm.water_now", "Water All Crops Now"), () => CheatManager.WaterAllCrops(notify: true));
+        AddButton(x + halfW + 20, curY, halfW, 54, ModI18n.Get("farm.feed_now", "Feed All Animals Now"), () => CheatManager.FeedAllAnimals(notify: true));
         curY += 70;
 
-        AddButton(x, curY, halfW, 54, "Instant Grow All Crops", () => CheatManager.GrowAllCrops());
-        AddButton(x + halfW + 20, curY, halfW, 54, "Instant Grow All Trees", () => CheatManager.GrowAllTrees());
+        AddButton(x, curY, halfW, 54, ModI18n.Get("farm.grow_crops", "Instant Grow All Crops"), () => CheatManager.GrowAllCrops());
+        AddButton(x + halfW + 20, curY, halfW, 54, ModI18n.Get("farm.grow_trees", "Instant Grow All Trees"), () => CheatManager.GrowAllTrees());
     }
 
     private void BuildTimeTab(int x, int y, int w)
     {
         int curY = y + 48;
 
-        AddToggle(x, curY, w, "Freeze Time Everywhere", () => _config.FreezeTime, () =>
+        AddToggle(x, curY, w, ModI18n.Get("time.freeze_everywhere", "Freeze Time Everywhere"), () => _config.FreezeTime, () =>
         {
             _config.FreezeTime = !_config.FreezeTime;
             _saveConfig();
         });
         curY += 54;
 
-        AddToggle(x, curY, w, "Freeze Time Indoors Only", () => _config.FreezeTimeIndoors, () =>
+        AddToggle(x, curY, w, ModI18n.Get("time.freeze_indoors", "Freeze Time Indoors Only"), () => _config.FreezeTimeIndoors, () =>
         {
             _config.FreezeTimeIndoors = !_config.FreezeTimeIndoors;
             _saveConfig();
@@ -234,33 +245,33 @@ internal sealed class CheatsMenu : IClickableMenu
         curY += 72;
 
         int halfW = (w - 20) / 2;
-        AddButton(x, curY, halfW, 52, "-1 Hour", () => CheatManager.AdjustTimeHours(-1));
-        AddButton(x + halfW + 20, curY, halfW, 52, "+1 Hour", () => CheatManager.AdjustTimeHours(1));
+        AddButton(x, curY, halfW, 52, ModI18n.Get("time.minus_hour", "-1 Hour"), () => CheatManager.AdjustTimeHours(-1));
+        AddButton(x + halfW + 20, curY, halfW, 52, ModI18n.Get("time.plus_hour", "+1 Hour"), () => CheatManager.AdjustTimeHours(1));
         curY += 72;
 
         int colW = (w - 20) / 2;
-        AddButton(x, curY, colW, 52, "Set Morning (6:00 AM)", () => CheatManager.SetTimeOfDay(600));
-        AddButton(x + colW + 20, curY, colW, 52, "Set Noon (12:00 PM)", () => CheatManager.SetTimeOfDay(1200));
+        AddButton(x, curY, colW, 52, ModI18n.Get("time.morning", "Set Morning (6:00 AM)"), () => CheatManager.SetTimeOfDay(600));
+        AddButton(x + colW + 20, curY, colW, 52, ModI18n.Get("time.noon", "Set Noon (12:00 PM)"), () => CheatManager.SetTimeOfDay(1200));
         curY += 68;
 
-        AddButton(x, curY, colW, 52, "Set Evening (6:00 PM)", () => CheatManager.SetTimeOfDay(1800));
-        AddButton(x + colW + 20, curY, colW, 52, "Set Night (10:00 PM)", () => CheatManager.SetTimeOfDay(2200));
+        AddButton(x, curY, colW, 52, ModI18n.Get("time.evening", "Set Evening (6:00 PM)"), () => CheatManager.SetTimeOfDay(1800));
+        AddButton(x + colW + 20, curY, colW, 52, ModI18n.Get("time.night", "Set Night (10:00 PM)"), () => CheatManager.SetTimeOfDay(2200));
     }
 
     private void BuildWarpsTab(int x, int y, int w)
     {
         var warps = new (string Label, string Loc, int Tx, int Ty, int Facing)[]
         {
-            ("Farm", "Farm", 64, 15, 2),
-            ("Pelican Town", "Town", 43, 57, 2),
-            ("Beach", "Beach", 20, 4, 2),
-            ("Mountain", "Mountain", 31, 20, 2),
-            ("The Mines", "Mine", 13, 10, 2),
-            ("Calico Desert", "Desert", 18, 28, 2),
-            ("Ginger Island", "IslandSouth", 21, 43, 0),
-            ("Cindersap Forest", "Forest", 68, 5, 2),
-            ("Secret Woods", "Woods", 58, 15, 3),
-            ("The Sewers", "Sewer", 16, 11, 2)
+            (ModI18n.Get("warp.farm", "Farm"), "Farm", 64, 15, 2),
+            (ModI18n.Get("warp.town", "Pelican Town"), "Town", 43, 57, 2),
+            (ModI18n.Get("warp.beach", "Beach"), "Beach", 20, 4, 2),
+            (ModI18n.Get("warp.mountain", "Mountain"), "Mountain", 31, 20, 2),
+            (ModI18n.Get("warp.mine", "The Mines"), "Mine", 13, 10, 2),
+            (ModI18n.Get("warp.desert", "Calico Desert"), "Desert", 18, 28, 2),
+            (ModI18n.Get("warp.island", "Ginger Island"), "IslandSouth", 21, 43, 0),
+            (ModI18n.Get("warp.forest", "Cindersap Forest"), "Forest", 68, 5, 2),
+            (ModI18n.Get("warp.woods", "Secret Woods"), "Woods", 58, 15, 3),
+            (ModI18n.Get("warp.sewer", "The Sewers"), "Sewer", 16, 11, 2)
         };
 
         int cols = 2;
@@ -277,7 +288,7 @@ internal sealed class CheatsMenu : IClickableMenu
             int bx = x + col * (btnW + gapX);
             int by = y + row * (btnH + gapY);
 
-            AddButton(bx, by, btnW, btnH, $"Warp: {warp.Label}", () =>
+            AddButton(bx, by, btnW, btnH, ModI18n.Format("warp.button", "Warp: {0}", warp.Label), () =>
                 CheatManager.TryWarp(warp.Loc, warp.Tx, warp.Ty, warp.Facing, warp.Label));
         }
     }
@@ -293,12 +304,12 @@ internal sealed class CheatsMenu : IClickableMenu
 
         var weathers = new (string Id, string Label)[]
         {
-            (Game1.weather_sunny, "Sunny"),
-            (Game1.weather_rain, "Rain"),
-            (Game1.weather_lightning, "Storm (Lightning)"),
-            (Game1.weather_snow, "Snow"),
-            (Game1.weather_debris, "Windy / Debris"),
-            (Game1.weather_green_rain, "Green Rain")
+            (Game1.weather_sunny, ModI18n.Get("weather.sunny", "Sunny")),
+            (Game1.weather_rain, ModI18n.Get("weather.rain", "Rain")),
+            (Game1.weather_lightning, ModI18n.Get("weather.storm", "Storm (Lightning)")),
+            (Game1.weather_snow, ModI18n.Get("weather.snow", "Snow")),
+            (Game1.weather_debris, ModI18n.Get("weather.wind", "Windy / Debris")),
+            (Game1.weather_green_rain, ModI18n.Get("weather.green_rain", "Green Rain"))
         };
 
         for (int i = 0; i < weathers.Length; i++)
@@ -314,7 +325,7 @@ internal sealed class CheatsMenu : IClickableMenu
                 by,
                 btnW,
                 btnH,
-                $"Tomorrow: {item.Label}",
+                ModI18n.Format("weather.tomorrow_button", "Tomorrow: {0}", item.Label),
                 () => CheatManager.SetTomorrowWeather(item.Id, item.Label),
                 isHighlighted: () => string.Equals(CheatManager.GetTomorrowWeather(), item.Id, StringComparison.OrdinalIgnoreCase));
         }
@@ -446,7 +457,7 @@ internal sealed class CheatsMenu : IClickableMenu
 
     private void SwitchTabRelative(int delta)
     {
-        int next = ((int)_currentTab + delta + TabNames.Length) % TabNames.Length;
+        int next = ((int)_currentTab + delta + TabCount) % TabCount;
         _currentTab = (CheatTab)next;
         _config.DefaultTab = next;
         _saveConfig();
@@ -490,7 +501,7 @@ internal sealed class CheatsMenu : IClickableMenu
             drawShadow: true);
 
         // Header title
-        string header = $"CJB Cheats Menu  -  {TabNames[(int)_currentTab]}";
+        string header = ModI18n.Format("menu.title", "CJB Cheats Menu  -  {0}", GetTabName(_currentTab));
         SpriteText.drawString(b, header, xPositionOnScreen + 36, yPositionOnScreen + 24);
         b.Draw(Game1.staminaRect, new Rectangle(xPositionOnScreen + 32, yPositionOnScreen + 74, width - 64, 3), new Color(165, 118, 72));
 
@@ -504,7 +515,7 @@ internal sealed class CheatsMenu : IClickableMenu
         }
 
         // Footer hint
-        string footer = $"[{_config.OpenMenuKey}] or [RB+Y] Toggle  |  [Q/E] Switch Tabs  |  [ESC] Close";
+        string footer = ModI18n.Format("menu.footer", "[{0}] or [RB+Y] Toggle  |  [Q/E] Switch Tabs  |  [ESC] Close", _config.OpenMenuKey);
         Utility.drawTextWithShadow(
             b,
             footer,
@@ -527,27 +538,27 @@ internal sealed class CheatsMenu : IClickableMenu
             case CheatTab.Player:
             {
                 int speedY = y + 52 * 4 + 18;
-                string speedLabel = $"Movement Speed Boost: +{_config.MoveSpeedBoost} (0..+10)";
+                string speedLabel = ModI18n.Format("player.speed_label", "Movement Speed Boost: +{0} (0..+10)", _config.MoveSpeedBoost);
                 Utility.drawTextWithShadow(b, speedLabel, Game1.smallFont, new Vector2(x + 8, speedY), Game1.textColor);
 
-                string moneyStr = $"Current Gold: {Game1.player?.Money ?? 0:N0}g";
+                string moneyStr = ModI18n.Format("player.current_gold", "Current Gold: {0:N0}g", Game1.player?.Money ?? 0);
                 Utility.drawTextWithShadow(b, moneyStr, Game1.smallFont, new Vector2(x + 8, speedY + 114), new Color(128, 86, 20));
                 break;
             }
             case CheatTab.Time:
             {
-                string dateStr = $"{Game1.CurrentSeasonDisplayName} {Game1.dayOfMonth}, Year {Game1.year}";
                 string timeStr = Game1.getTimeOfDayString(Game1.timeOfDay);
-                Utility.drawTextWithShadow(b, $"Current Time: {dateStr}  |  {timeStr}", Game1.dialogueFont, new Vector2(x + 6, y + 4), new Color(96, 48, 20));
+                string currentStr = ModI18n.Format("time.current", "Current Time: {0} {1}, Year {2}  |  {3}", Game1.CurrentSeasonDisplayName, Game1.dayOfMonth, Game1.year, timeStr);
+                Utility.drawTextWithShadow(b, currentStr, Game1.dialogueFont, new Vector2(x + 6, y + 4), new Color(96, 48, 20));
                 break;
             }
             case CheatTab.Weather:
             {
-                string context = Game1.currentLocation?.GetLocationContextId() ?? "Default";
+                string context = CheatManager.FormatContextName(Game1.currentLocation?.GetLocationContextId() ?? "Default");
                 string today = CheatManager.FormatWeatherName(CheatManager.GetTodayWeather());
                 string tomorrow = CheatManager.FormatWeatherName(CheatManager.GetTomorrowWeather());
-                Utility.drawTextWithShadow(b, $"Region: {context}   |   Today: {today}", Game1.smallFont, new Vector2(x + 6, y + 6), Game1.textColor);
-                Utility.drawTextWithShadow(b, $"Tomorrow's Forecast: {tomorrow}", Game1.dialogueFont, new Vector2(x + 6, y + 36), new Color(36, 98, 138));
+                Utility.drawTextWithShadow(b, ModI18n.Format("weather.region_today", "Region: {0}   |   Today: {1}", context, today), Game1.smallFont, new Vector2(x + 6, y + 6), Game1.textColor);
+                Utility.drawTextWithShadow(b, ModI18n.Format("weather.tomorrow_forecast", "Tomorrow's Forecast: {0}", tomorrow), Game1.dialogueFont, new Vector2(x + 6, y + 36), new Color(36, 98, 138));
                 break;
             }
         }
@@ -570,7 +581,7 @@ internal sealed class CheatsMenu : IClickableMenu
             b.Draw(Game1.staminaRect, new Rectangle(badge.X - 2, badge.Y - 2, badge.Width + 4, badge.Height + 4), border);
             b.Draw(Game1.staminaRect, badge, fill);
 
-            string stateText = isChecked ? "ON" : "OFF";
+            string stateText = isChecked ? ModI18n.Get("toggle.on", "ON") : ModI18n.Get("toggle.off", "OFF");
             Vector2 stateSize = Game1.smallFont.MeasureString(stateText);
             Vector2 statePos = new(
                 badge.X + (badge.Width - stateSize.X) / 2f,
